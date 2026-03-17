@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+  <title>AI Interview — InterviewMate AI</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎤</text></svg>"/>
+  <link rel="stylesheet" href="css/style.css"/>
+  <style>
+    /* ── Setup Screen ── */
+    .setup-card {
+      background: var(--dark-card);
+      border: 1px solid var(--dark-border);
+      border-radius: var(--border-radius);
+      margin: 0 16px 16px;
+      padding: 20px;
+    }
+
+    /* ── Interview Screen ── */
+    .interview-screen { display: none; padding: 0 16px; }
+    .interview-screen.active { display: block; }
+
+    .progress-header {
+      background: var(--dark-card);
+      border: 1px solid var(--dark-border);
+      border-radius: var(--border-radius);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .q-counter { font-size: 0.85rem; font-weight: 700; color: var(--text-secondary); }
+
+    .timer-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    .timer-num {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .timer-num.warning { color: var(--red); }
+
+    .question-card {
+      background: var(--dark-card);
+      border: 1px solid var(--dark-border);
+      border-radius: var(--border-radius);
+      padding: 24px;
+      margin-bottom: 16px;
+      position: relative;
+    }
+    .q-type-label {
+      position: absolute;
+      top: -12px;
+      left: 20px;
+      padding: 4px 12px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      border-radius: 20px;
+      background: var(--red);
+      color: white;
+    }
+
+    .q-text {
+      font-size: 1.1rem;
+      font-weight: 600;
+      line-height: 1.5;
+      color: var(--text-primary);
+      margin-bottom: 20px;
+    }
+
+    .answer-area {
+      width: 100%;
+      background: var(--dark-card2);
+      border: 1.5px solid var(--dark-border);
+      border-radius: 12px;
+      padding: 16px;
+      color: var(--text-primary);
+      font-size: 0.95rem;
+      min-height: 150px;
+      resize: none;
+      outline: none;
+      transition: var(--transition);
+      line-height: 1.6;
+    }
+    .answer-area:focus { border-color: var(--red); }
+
+    .nav-btns { display: flex; gap: 12px; margin-bottom: 16px; }
+
+    /* ── Results Screen ── */
+    .results-screen { display: none; padding: 0 16px 32px; }
+    .results-screen.active { display: block; animation: fadeIn 0.5s ease; }
+
+    .result-hero {
+      text-align: center;
+      padding: 40px 20px;
+      background: var(--dark-card);
+      border: 1px solid var(--dark-border);
+      border-radius: var(--border-radius);
+      margin-bottom: 20px;
+    }
+    .result-score-circle {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      border: 8px solid var(--red);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+    }
+    .score-val { font-size: 2.2rem; font-weight: 900; line-height: 1; }
+    .score-max { font-size: 0.8rem; color: var(--text-muted); }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .stat-card {
+      background: var(--dark-card);
+      border: 1px solid var(--dark-border);
+      border-radius: 14px;
+      padding: 16px 10px;
+      text-align: center;
+    }
+    .stat-label { font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; margin-bottom: 4px; }
+    .stat-value { font-size: 1.2rem; font-weight: 800; color: var(--text-primary); }
+
+    .qr-item {
+        background: var(--dark-card);
+        border: 1px solid var(--dark-border);
+        border-radius: 12px;
+        padding: 16px;
+        margin-bottom: 12px;
+    }
+    .qr-q { font-size: 0.9rem; font-weight: 700; margin-bottom: 8px; }
+    .qr-a { font-size: 0.85rem; color: var(--text-secondary); padding: 8px; background: var(--dark-card2); border-radius: 8px; margin-bottom: 8px; }
+    .qr-f { font-size: 0.8rem; color: var(--text-muted); border-left: 2px solid var(--red); padding-left: 10px; }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <header class="top-header">
+      <a href="/" class="header-logo">
+        <div class="logo-icon">🎤</div>
+        <span>AI Interview</span>
+      </a>
+      <div id="auth-header-btn"></div>
+    </header>
+
+    <main class="page-content">
+      <!-- ── Setup ── -->
+      <div id="setup-screen">
+        <div style="padding:20px 16px; text-align: center;">
+          <h1 style="font-size: 1.5rem; margin-bottom: 8px;">Advanced AI Tech Interview</h1>
+          <p style="font-size:0.9rem;color:var(--text-muted)">20 Intelligent Questions: 10 Aptitude + 10 Technical. Real-world evaluation.</p>
+        </div>
+
+        <form id="setup-form" onsubmit="startInterview(event)">
+          <div class="setup-card">
+            <div class="form-group">
+              <label class="form-label">Job Role & Skills</label>
+              <input type="text" id="i-role" class="form-control" placeholder="e.g. Software Engineer" required style="margin-bottom: 10px;"/>
+              <textarea id="i-skills" class="form-control" placeholder="Python, Java, Node.js, etc." required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-full btn-lg" id="start-btn">
+              Start Evaluation
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- ── Interview ── -->
+      <div class="interview-screen" id="interview-screen">
+        <div class="progress-header">
+          <div class="progress-top">
+            <div class="q-counter">Question <span id="q-curr">1</span>/<span id="q-total">20</span></div>
+            <div class="timer-wrap">⏱️ <span id="timer" class="timer-num">120</span>s</div>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="p-fill" style="width:5%"></div>
+          </div>
+        </div>
+
+        <div class="question-card">
+          <div class="q-type-label" id="q-type">Aptitude</div>
+          <div class="q-text" id="q-text">Loading...</div>
+          <textarea class="answer-area" id="ans-in" placeholder="Explain your answer here..."></textarea>
+          <div style="text-align: right; margin-top: 8px; font-size: 0.75rem; color: var(--text-muted);" id="chars">0/2000</div>
+        </div>
+
+        <div class="nav-btns">
+            <button class="btn btn-primary btn-full" onclick="nextQ()" id="next-btn">Next Question →</button>
+        </div>
+      </div>
+
+      <!-- ── Results ── -->
+      <div class="results-screen" id="results-screen">
+        <div class="result-hero">
+            <div class="result-score-circle">
+                <div class="score-val" id="res-score">0</div>
+                <div class="score-max">out of 100</div>
+            </div>
+            <h2 id="res-title">Keep Practicing!</h2>
+            <p id="res-msg" style="font-size:0.85rem; color: var(--text-secondary); margin-top: 10px;"></p>
+        </div>
+
+        <div class="stat-grid">
+            <div class="stat-card">
+                <div class="stat-label">Confidence</div>
+                <div class="stat-value" id="s-conf">0%</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Technical</div>
+                <div class="stat-value" id="s-tech">0%</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Communication</div>
+                <div class="stat-value" id="s-comm">0%</div>
+            </div>
+        </div>
+
+        <div style="background: var(--dark-card); border-radius: 12px; padding: 20px; border: 1px solid var(--dark-border); margin-bottom: 20px;">
+            <div style="font-weight: 700; margin-bottom: 10px;">Strengths</div>
+            <div id="res-strengths" style="font-size: 0.85rem; color: var(--success); line-height: 1.6;"></div>
+            <div style="font-weight: 700; margin-top:15px; margin-bottom: 10px;">Improvements</div>
+            <div id="res-improve" style="font-size: 0.85rem; color: var(--orange); line-height: 1.6;"></div>
+        </div>
+
+        <h3 style="margin-bottom: 12px; font-size: 1rem;">Question Breakdown</h3>
+        <div id="res-list"></div>
+
+        <button class="btn btn-primary btn-full" onclick="location.reload()" style="margin-top: 20px;">Restart Interview</button>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script>
+    updateAuthHeader();
+    let questions = [];
+    let answers = [];
+    let current = 0;
+    let timer = null;
+
+    document.getElementById('ans-in').oninput = function() {
+        document.getElementById('chars').innerText = `${this.value.length}/2000`;
+    };
+
+    async function startInterview(e) {
+      e.preventDefault();
+      const role = document.getElementById('i-role').value;
+      const skills = document.getElementById('i-skills').value;
+      const btn = document.getElementById('start-btn');
+      btn.innerHTML = 'Preparing...';
+      btn.disabled = true;
+
+      try {
+        const data = await API.post('/interview/start', { jobRole: role, skills });
+        questions = data.questions;
+        document.getElementById('q-total').innerText = questions.length;
+        answers = new Array(questions.length).fill('');
+        
+        document.getElementById('setup-screen').style.display = 'none';
+        document.getElementById('interview-screen').classList.add('active');
+        renderQ();
+      } catch (err) {
+        showToast(err.message, 'error');
+        btn.innerHTML = 'Start Evaluation';
+        btn.disabled = false;
+      }
+    }
+
+    function renderQ() {
+      const q = questions[current];
+      document.getElementById('q-curr').innerText = current + 1;
+      document.getElementById('q-type').innerText = q.type;
+      document.getElementById('q-text').innerText = q.question;
+      document.getElementById('ans-in').value = answers[current];
+      document.getElementById('p-fill').style.width = `${((current+1)/questions.length)*100}%`;
+      
+      const btn = document.getElementById('next-btn');
+      btn.innerText = current === questions.length - 1 ? 'Finish Interview' : 'Next Question →';
+      
+      startTimer();
+    }
+
+    function startTimer() {
+        clearInterval(timer);
+        let left = 120;
+        const el = document.getElementById('timer');
+        el.innerText = left;
+        timer = setInterval(() => {
+            left--;
+            el.innerText = left;
+            if (left <= 10) el.classList.add('warning');
+            if (left <= 0) {
+                clearInterval(timer);
+                nextQ();
+            }
+        }, 1000);
+    }
+
+    function nextQ() {
+        answers[current] = document.getElementById('ans-in').value;
+        if (current < questions.length - 1) {
+            current++;
+            renderQ();
+        } else {
+            submit();
+        }
+    }
+
+    async function submit() {
+        clearInterval(timer);
+        showLoading('AI is evaluating your interview...');
+        try {
+            const user = Auth.getUser();
+            const resData = await API.post('/interview/submit', {
+                questions,
+                answers,
+                jobRole: document.getElementById('i-role').value,
+                skills: document.getElementById('i-skills').value,
+                userId: user?.id || 'guest'
+            });
+            hideLoading();
+            showResults(resData.evaluation);
+        } catch (err) {
+            hideLoading();
+            showToast(err.message, 'error');
+        }
+    }
+
+    function showResults(ev) {
+        document.getElementById('interview-screen').classList.remove('active');
+        document.getElementById('results-screen').classList.add('active');
+
+        document.getElementById('res-score').innerText = ev.totalScore;
+        document.getElementById('res-title').innerText = ev.totalScore >= 70 ? 'Congratulations! You are Selected! 🎯' : 'Keep Practicing!';
+        document.getElementById('res-msg').innerText = ev.overallFeedback;
+
+        document.getElementById('s-conf').innerText = `${ev.confidenceScore}%`;
+        document.getElementById('s-tech').innerText = `${ev.technicalAccuracy}%`;
+        document.getElementById('s-comm').innerText = `${ev.communicationQuality}%`;
+
+        document.getElementById('res-strengths').innerText = ev.strengths.join(' • ');
+        document.getElementById('res-improve').innerText = ev.improvements.join(' • ');
+
+        document.getElementById('res-list').innerHTML = ev.evaluations.map((item, i) => `
+            <div class="qr-item">
+                <div style="display:flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
+                    <div class="qr-q" style="margin-bottom:0">Q${i+1}: ${questions[i].question}</div>
+                    <div style="background: var(--red); color: white; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 700; white-space: nowrap;">
+                        Score: ${item.score || 0}/10
+                    </div>
+                </div>
+                <div class="qr-a">Your Answer: ${answers[i] || 'No answer'}</div>
+                <div class="qr-f">💬 <span style="font-weight:600">Feedback:</span> ${item.feedback}</div>
+            </div>
+        `).join('');
+        window.scrollTo(0,0);
+    }
+  </script>
+</body>
+</html>

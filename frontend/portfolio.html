@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Portfolio Generator — InterviewMate AI</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌐</text></svg>"/>
+  <link rel="stylesheet" href="css/style.css"/>
+  <style>
+    .portfolio-layout { display: grid; grid-template-columns: 440px 1fr; gap: 24px; align-items: start; }
+    .portfolio-form-col { /* left */ }
+    .portfolio-preview-col { position: sticky; top: calc(var(--topnav-height) + 24px); }
+
+    .style-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+    .style-pill {
+      padding: 7px 16px;
+      border-radius: 8px;
+      background: var(--dark-card2);
+      border: 1.5px solid var(--dark-border);
+      color: var(--text-secondary);
+      font-size: 0.8rem; font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .style-pill.active, .style-pill:hover {
+      border-color: var(--red); color: var(--red);
+      background: rgba(255,59,48,0.08);
+    }
+
+    .browser-mockup {
+      background: var(--dark-card2);
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--dark-border);
+    }
+    .browser-bar {
+      background: var(--dark);
+      padding: 10px 14px;
+      display: flex; align-items: center; gap: 10px;
+      border-bottom: 1px solid var(--dark-border);
+    }
+    .browser-dots { display: flex; gap: 6px; }
+    .browser-dots span { width: 12px; height: 12px; border-radius: 50%; }
+    .browser-dots span:nth-child(1) { background: #FF3B30; }
+    .browser-dots span:nth-child(2) { background: #FFD60A; }
+    .browser-dots span:nth-child(3) { background: #34C759; }
+    .url-bar {
+      flex: 1; background: var(--dark-card);
+      border: 1px solid var(--dark-border);
+      border-radius: 6px;
+      padding: 5px 12px;
+      font-size: 0.75rem; color: var(--text-muted);
+    }
+    .iframe-wrap { height: 500px; position: relative; overflow: hidden; }
+    .iframe-wrap iframe { width: 100%; height: 100%; border: none; }
+    .iframe-placeholder {
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      height: 100%; color: var(--text-muted);
+      text-align: center; padding: 40px;
+    }
+    .iframe-placeholder .big-icon { font-size: 4rem; margin-bottom: 16px; }
+    .iframe-actions {
+      padding: 14px 16px;
+      border-top: 1px solid var(--dark-border);
+      display: flex; gap: 10px;
+    }
+
+    @media (max-width: 1100px) {
+      .portfolio-layout { grid-template-columns: 1fr; }
+      .portfolio-preview-col { position: static; }
+      .iframe-wrap { height: 400px; }
+    }
+  </style>
+</head>
+<body data-page="portfolio">
+  <nav class="topnav">
+    <button class="hamburger" onclick="toggleMobileSidebar()">☰</button>
+    <a href="/" class="topnav-logo">
+      <div class="logo-icon">🎯</div>
+      <span class="logo-text">InterviewMate AI</span>
+    </a>
+    <div class="topnav-center">
+      <a href="/" class="topnav-link"><span class="nav-emoji">🏠</span> Home</a>
+      <a href="/resume.html" class="topnav-link"><span class="nav-emoji">📄</span> Resume</a>
+      <a href="/portfolio.html" class="topnav-link active"><span class="nav-emoji">🌐</span> Portfolio</a>
+
+      <a href="/welcome.html" class="topnav-link"><span class="nav-emoji">🎤</span> Interview</a>
+    </div>
+    <div class="topnav-right">
+      <button class="btn btn-primary btn-sm" id="auth-header-btn">Sign In</button>
+    </div>
+  </nav>
+
+  <div class="page-wrapper">
+    <aside class="sidebar" id="app-sidebar"></aside>
+    <main class="main-content">
+      <div class="page-body">
+        <div class="breadcrumb">
+          <a href="/">Home</a><span class="sep">›</span>
+          <span class="current">Portfolio Generator</span>
+        </div>
+        <div class="page-header">
+          <h1>🌐 AI Portfolio Generator</h1>
+          <p>Enter your details and Gemini AI will design a stunning, complete portfolio website for you.</p>
+        </div>
+
+        <div class="portfolio-layout">
+          <!-- LEFT FORM -->
+          <div class="portfolio-form-col">
+            <!-- Style Picker -->
+            <div class="card" style="margin-bottom:20px">
+              <div class="card-header" style="margin-bottom:14px">
+                <div class="card-title">🎨 Portfolio Style</div>
+              </div>
+              <div class="style-pills">
+                <div class="style-pill active" data-style="dark">🌑 Dark Modern</div>
+                <div class="style-pill" data-style="minimal">⚪ Minimal Clean</div>
+                <div class="style-pill" data-style="gradient">🌈 Gradient Pop</div>
+                <div class="style-pill" data-style="glass">🔮 Glassmorphism</div>
+                <div class="style-pill" data-style="neon">💜 Neon Cyber</div>
+              </div>
+            </div>
+
+            <form id="portfolio-form" onsubmit="generatePortfolio(event)">
+              <div class="card" style="margin-bottom:16px">
+                <div class="card-title" style="margin-bottom:18px">👤 Personal Info</div>
+                <div class="form-group">
+                  <label class="form-label">Your Name *</label>
+                  <input type="text" id="p-name" class="form-control" placeholder="Priya Sharma" required/>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Professional Title</label>
+                  <input type="text" id="p-title" class="form-control" placeholder="Full Stack Developer | React & Node.js"/>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Short Bio</label>
+                  <textarea id="p-bio" class="form-control" placeholder="Passionate developer building scalable web apps. Love open source and coffee ☕"></textarea>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" id="p-email" class="form-control" placeholder="priya@email.com"/>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Location</label>
+                    <input type="text" id="p-location" class="form-control" placeholder="Bangalore, India"/>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card" style="margin-bottom:16px">
+                <div class="card-title" style="margin-bottom:18px">🔗 Social Links</div>
+                <div class="form-group">
+                  <label class="form-label">GitHub URL</label>
+                  <div class="input-group">
+                    <span class="input-prefix">🐱</span>
+                    <input type="url" id="p-github" class="form-control" placeholder="https://github.com/username"/>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">LinkedIn URL</label>
+                  <div class="input-group">
+                    <span class="input-prefix">💼</span>
+                    <input type="url" id="p-linkedin" class="form-control" placeholder="https://linkedin.com/in/profile"/>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card" style="margin-bottom:20px">
+                <div class="card-title" style="margin-bottom:18px">🛠️ Skills & Projects</div>
+                <div class="form-group">
+                  <label class="form-label">Technical Skills</label>
+                  <textarea id="p-skills" class="form-control" placeholder="React, Node.js, MongoDB, Python, AWS, Docker, TypeScript, GraphQL, Redis"></textarea>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Projects (describe 2-3)</label>
+                  <textarea id="p-projects" class="form-control" style="min-height:120px" placeholder="E-Commerce App — React & Node.js. Stripe payments, 500+ users.&#10;&#10;AI Chatbot — Python + GPT. 90% accuracy, deployed on AWS.&#10;&#10;Portfolio Builder — Auto-generates portfolios from data."></textarea>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-full btn-lg" id="gen-portfolio-btn" style="padding:15px;font-size:1rem">
+                🌐 Generate Portfolio with AI
+              </button>
+            </form>
+          </div>
+
+          <!-- RIGHT PREVIEW -->
+          <div class="portfolio-preview-col">
+            <div class="card">
+              <div class="card-header" style="margin-bottom:14px">
+                <div>
+                  <div class="card-title">🌐 Live Preview</div>
+                  <div class="card-subtitle">Your AI-generated portfolio website</div>
+                </div>
+                <span class="badge badge-success" id="preview-status">Waiting...</span>
+              </div>
+              <div class="browser-mockup">
+                <div class="browser-bar">
+                  <div class="browser-dots"><span></span><span></span><span></span></div>
+                  <div class="url-bar" id="portfolio-url-bar">yourname.dev</div>
+                </div>
+                <div class="iframe-wrap">
+                  <div class="iframe-placeholder" id="portfolio-placeholder">
+                    <div class="big-icon">🌐</div>
+                    <div style="font-size:0.92rem;font-weight:600;margin-bottom:8px">Portfolio Preview</div>
+                    <div style="font-size:0.8rem;line-height:1.6">Fill in your details on the left and click "Generate Portfolio with AI" to see your website here.</div>
+                  </div>
+                  <iframe id="portfolio-frame" title="Portfolio Preview" style="display:none" sandbox="allow-scripts allow-same-origin"></iframe>
+                </div>
+                <div class="iframe-actions" id="iframe-actions" style="display:none">
+                  <button class="btn btn-ghost btn-sm" style="flex:1" onclick="regenerate()">🔄 Regenerate</button>
+                  <button class="btn btn-outline btn-sm" style="flex:1" onclick="openFullscreen()">⛶ Fullscreen</button>
+                  <button class="btn btn-primary btn-sm" style="flex:2" onclick="downloadPortfolio()">💾 Download HTML</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script>
+    renderSidebar('portfolio');
+    updateAuthHeader();
+
+    let selectedStyle = 'dark';
+    document.querySelectorAll('.style-pill').forEach(pill => {
+      pill.addEventListener('click', function() {
+        document.querySelectorAll('.style-pill').forEach(p => p.classList.remove('active'));
+        this.classList.add('active');
+        selectedStyle = this.dataset.style;
+      });
+    });
+
+    async function generatePortfolio(e) {
+      e.preventDefault();
+      const btn = document.getElementById('gen-portfolio-btn');
+      btn.innerHTML = '<div class="spinner"></div> AI is building your portfolio...';
+      btn.disabled = true;
+      showLoading('Gemini AI is designing your portfolio website...');
+      try {
+        const data = await API.post('/portfolio/create', {
+          name:     document.getElementById('p-name').value.trim(),
+          title:    document.getElementById('p-title').value.trim(),
+          bio:      document.getElementById('p-bio').value.trim(),
+          email:    document.getElementById('p-email').value.trim(),
+          location: document.getElementById('p-location').value.trim(),
+          github:   document.getElementById('p-github').value.trim(),
+          linkedin: document.getElementById('p-linkedin').value.trim(),
+          skills:   document.getElementById('p-skills').value.trim(),
+          projects: document.getElementById('p-projects').value.trim(),
+          style: selectedStyle
+        });
+        hideLoading();
+        window._lastPortfolioHTML = data.portfolioHTML;
+
+        const iframe = document.getElementById('portfolio-frame');
+        const iDoc = iframe.contentDocument || iframe.contentWindow.document;
+        iDoc.open(); iDoc.write(data.portfolioHTML); iDoc.close();
+
+        document.getElementById('portfolio-placeholder').style.display = 'none';
+        iframe.style.display = 'block';
+        document.getElementById('iframe-actions').style.display = 'flex';
+        document.getElementById('preview-status').textContent = '✅ Live';
+        document.getElementById('preview-status').className = 'badge badge-success';
+
+        const name = document.getElementById('p-name').value.trim().toLowerCase().replace(/\s+/g,'-');
+        document.getElementById('portfolio-url-bar').textContent = `${name || 'yourname'}.dev`;
+
+        showToast('Portfolio generated! 🚀', 'success');
+      } catch(err) {
+        hideLoading();
+        showToast(err.message || 'Failed to generate portfolio', 'error');
+      } finally {
+        btn.innerHTML = '🌐 Generate Portfolio with AI'; btn.disabled = false;
+      }
+    }
+
+    function regenerate() {
+      document.getElementById('portfolio-form').dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+    }
+
+    function openFullscreen() {
+      if (!window._lastPortfolioHTML) { showToast('Generate portfolio first!', 'warning'); return; }
+      const w = window.open('', '_blank');
+      w.document.write(window._lastPortfolioHTML);
+      w.document.close();
+    }
+
+    function downloadPortfolio() {
+      if (!window._lastPortfolioHTML) { showToast('Generate portfolio first!', 'warning'); return; }
+      const name = document.getElementById('p-name').value.trim() || 'Portfolio';
+      const blob = new Blob([window._lastPortfolioHTML], { type: 'text/html' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${name.replace(/\s+/g,'-')}-portfolio.html`;
+      a.click();
+      showToast('Portfolio downloaded as HTML! 💾', 'success');
+    }
+  </script>
+</body>
+</html>

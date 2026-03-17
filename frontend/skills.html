@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Skill Gap Analysis — InterviewMate AI</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>"/>
+  <link rel="stylesheet" href="css/style.css"/>
+  <style>
+    .skills-layout { display: grid; grid-template-columns: 380px 1fr; gap: 24px; align-items: start; }
+    .skills-form-col { position: sticky; top: calc(var(--topnav-height) + 24px); }
+    .results-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+    .metric-card {
+      background: var(--dark-card);
+      border: 1px solid var(--dark-border);
+      border-radius: var(--border-radius);
+      padding: 20px;
+      text-align: center;
+      transition: var(--transition);
+    }
+    .metric-card:hover { border-color: rgba(255,59,48,0.25); }
+
+    .skills-cloud { display: flex; flex-wrap: wrap; gap: 8px; }
+    .rec-item {
+      display: flex; gap: 12px; align-items: flex-start;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--dark-border);
+    }
+    .rec-item:last-child { border-bottom: none; }
+    .rec-num {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: var(--gradient);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem; font-weight: 800;
+      flex-shrink: 0;
+    }
+    .rec-text { font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5; }
+
+    .market-table { width: 100%; border-collapse: collapse; }
+    .market-table tr { border-bottom: 1px solid var(--dark-border); }
+    .market-table tr:last-child { border-bottom: none; }
+    .market-table td { padding: 10px 0; font-size: 0.85rem; }
+    .market-table td:first-child { color: var(--text-muted); }
+    .market-table td:last-child { font-weight: 600; text-align: right; }
+
+    .progress-labeled { margin-bottom: 12px; }
+    .progress-labeled .prog-header { display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 6px; }
+    .progress-labeled .prog-label { color: var(--text-secondary); font-weight: 600; }
+    .progress-labeled .prog-val { color: var(--text-muted); }
+
+    @media (max-width: 1100px) {
+      .skills-layout { grid-template-columns: 1fr; }
+      .skills-form-col { position: static; }
+      .results-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body data-page="skills">
+  <nav class="topnav">
+    <button class="hamburger" onclick="toggleMobileSidebar()">☰</button>
+    <a href="/" class="topnav-logo">
+      <div class="logo-icon">🎯</div>
+      <span class="logo-text">InterviewMate AI</span>
+    </a>
+    <div class="topnav-center">
+      <a href="/" class="topnav-link"><span class="nav-emoji">🏠</span> Home</a>
+      <a href="/resume.html" class="topnav-link"><span class="nav-emoji">📄</span> Resume</a>
+      <a href="/portfolio.html" class="topnav-link"><span class="nav-emoji">🌐</span> Portfolio</a>
+
+      <a href="/welcome.html" class="topnav-link"><span class="nav-emoji">🎤</span> Interview</a>
+    </div>
+    <div class="topnav-right">
+      <button class="btn btn-primary btn-sm" id="auth-header-btn">Sign In</button>
+    </div>
+  </nav>
+
+  <div class="page-wrapper">
+    <aside class="sidebar" id="app-sidebar"></aside>
+    <main class="main-content">
+      <div class="page-body">
+        <div class="breadcrumb">
+          <a href="/">Home</a><span class="sep">›</span>
+          <span class="current">Skill Gap Analysis</span>
+        </div>
+        <div class="page-header">
+          <h1>🎯 Skill Gap Analysis</h1>
+          <p>Compare your current skills against any job role to get your ATS score, missing skills, and AI-powered improvement plan.</p>
+        </div>
+
+        <div class="skills-layout">
+          <!-- Form (sticky left) -->
+          <div class="skills-form-col">
+            <form id="skill-form" class="card" onsubmit="analyzeSkills(event)" style="display:flex;flex-direction:column;gap:0">
+              <div class="card-header" style="margin-bottom:20px">
+                <div class="card-title">🔍 Analysis Input</div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Target Job Role *</label>
+                <input type="text" id="s-role" class="form-control" placeholder="e.g., Senior React Developer, Data Scientist, DevOps Engineer" required/>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Your Current Skills *</label>
+                <textarea id="s-skills" class="form-control" style="min-height:100px" placeholder="JavaScript, React, Node.js, MongoDB, HTML, CSS, Git, REST APIs" required></textarea>
+                <div class="form-hint">💡 Separate skills with commas</div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Experience Level</label>
+                <select id="s-experience" class="form-control">
+                  <option value="0-1">🌱 Fresher / 0-1 years</option>
+                  <option value="1-3">💪 Junior — 1-3 years</option>
+                  <option value="3-5">🔥 Mid-Level — 3-5 years</option>
+                  <option value="5+">⭐ Senior — 5+ years</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-primary btn-full btn-lg" id="analyze-btn" style="padding:14px">
+                🎯 Analyze My Skill Gap
+              </button>
+            </form>
+
+            <!-- Quick Actions -->
+            <div class="card" style="margin-top:16px">
+              <div class="card-title" style="margin-bottom:14px;font-size:0.85rem">⚡ Quick Actions</div>
+              <div style="display:flex;flex-direction:column;gap:8px">
+                <a href="/resume.html" class="btn btn-ghost btn-sm" style="justify-content:flex-start;gap:10px">📄 Build Resume from Skills</a>
+                <a href="/welcome.html" class="btn btn-ghost btn-sm" style="justify-content:flex-start;gap:10px">🎤 Practice Interview</a>
+                <a href="/portfolio.html" class="btn btn-ghost btn-sm" style="justify-content:flex-start;gap:10px">🌐 Build Portfolio</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Results (right) -->
+          <div id="results-col">
+            <!-- Empty state -->
+            <div id="results-empty" class="card" style="text-align:center;padding:60px 40px;color:var(--text-muted)">
+              <div style="font-size:3.5rem;margin-bottom:16px">🎯</div>
+              <div style="font-size:1rem;font-weight:600;color:var(--text-secondary);margin-bottom:8px">Run Your Analysis</div>
+              <div style="font-size:0.85rem;line-height:1.7">Enter your skills and target role on the left, then click "Analyze My Skill Gap" to see your ATS score, missing skills, and AI recommendations.</div>
+            </div>
+
+            <!-- Results (hidden initially) -->
+            <div id="results-data" style="display:none;animation:fadeIn 0.5s ease">
+              <!-- Top metrics row -->
+              <div class="results-grid" style="margin-bottom:20px">
+                <div class="metric-card">
+                  <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px">ATS Score</div>
+                  <div class="ats-ring" style="width:100px;height:100px;margin:0 auto 10px">
+                    <svg viewBox="0 0 110 110">
+                      <defs>
+                        <linearGradient id="ringGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                          <stop offset="0%" style="stop-color:#FF3B30"/>
+                          <stop offset="100%" style="stop-color:#FF7A00"/>
+                        </linearGradient>
+                      </defs>
+                      <circle class="ats-ring-bg" cx="55" cy="55" r="48"/>
+                      <circle class="ats-ring-fill" cx="55" cy="55" r="48"/>
+                    </svg>
+                    <div class="ats-score-value" style="font-size:1.4rem">
+                      <span id="ats-num" class="ats-score-number">0</span>
+                      <small>/ 100</small>
+                    </div>
+                  </div>
+                  <div id="ats-badge-res" style="display:flex;justify-content:center"></div>
+                </div>
+                <div class="metric-card">
+                  <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px">Skill Match</div>
+                  <div style="font-size:2.8rem;font-weight:900;background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1;margin-bottom:8px" id="match-pct">0%</div>
+                  <div id="demand-badge" style="display:flex;justify-content:center;margin-bottom:10px"></div>
+                  <table class="market-table" id="market-info">
+                    <tr><td>💰 Salary</td><td id="salary-val">—</td></tr>
+                    <tr><td>⏱️ Time Ready</td><td id="ready-val">—</td></tr>
+                    <tr><td>📈 Market</td><td id="demand-val">—</td></tr>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Progress bars -->
+              <div class="card" style="margin-bottom:16px">
+                <div class="card-title" style="margin-bottom:16px">📊 Match Breakdown</div>
+                <div id="progress-bars"></div>
+              </div>
+
+              <!-- Skills grid -->
+              <div class="results-grid" style="margin-bottom:16px">
+                <div class="card">
+                  <div class="card-title" style="margin-bottom:14px;color:var(--success)">✅ Skills You Have</div>
+                  <div class="skills-cloud" id="have-skills"></div>
+                </div>
+                <div class="card">
+                  <div class="card-title" style="margin-bottom:14px;color:var(--red)">❌ Missing Skills</div>
+                  <div class="skills-cloud" id="missing-skills"></div>
+                </div>
+              </div>
+
+              <!-- Recommended -->
+              <div class="card" style="margin-bottom:16px">
+                <div class="card-title" style="margin-bottom:14px">📚 Recommended to Learn (Priority Order)</div>
+                <div class="skills-cloud" id="rec-skills"></div>
+              </div>
+
+              <!-- Recommendations -->
+              <div class="card" style="margin-bottom:16px">
+                <div class="card-title" style="margin-bottom:14px">💡 AI Action Plan</div>
+                <div id="action-plan"></div>
+              </div>
+
+              <!-- Quick actions -->
+              <div style="display:flex;gap:12px;flex-wrap:wrap">
+                <a href="/resume.html" class="btn btn-primary" style="flex:1;min-width:160px">📄 Build Resume</a>
+                <a href="/welcome.html" class="btn btn-outline" style="flex:1;min-width:160px">🎤 Practice Interview</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script>
+    renderSidebar('skills');
+    updateAuthHeader();
+
+    async function analyzeSkills(e) {
+      e.preventDefault();
+      const btn = document.getElementById('analyze-btn');
+      btn.innerHTML = '<div class="spinner"></div> Analyzing with AI...';
+      btn.disabled = true;
+      showLoading('Gemini AI is analyzing your skill gap...');
+      try {
+        const data = await API.post('/skill-analysis', {
+          jobRole: document.getElementById('s-role').value.trim(),
+          skills: document.getElementById('s-skills').value.trim(),
+          experience: document.getElementById('s-experience').value
+        });
+        hideLoading();
+        renderResults(data.analysis);
+        showToast('Analysis complete! 🎯', 'success');
+      } catch(err) {
+        hideLoading();
+        showToast(err.message || 'Failed to analyze', 'error');
+      } finally {
+        btn.innerHTML = '🎯 Analyze My Skill Gap'; btn.disabled = false;
+      }
+    }
+
+    function renderResults(a) {
+      document.getElementById('results-empty').style.display = 'none';
+      document.getElementById('results-data').style.display = 'block';
+
+      // ATS ring
+      animateATSRing(a.atsScore);
+
+      // Match %
+      animateNum('match-pct', a.matchPercentage, '%');
+
+      // ATS badge
+      const atsBadge = document.getElementById('ats-badge-res');
+      const aC = a.atsScore >= 80 ? 'badge-success' : a.atsScore >= 60 ? 'badge-warning' : 'badge-danger';
+      const aL = a.atsScore >= 80 ? '✅ Excellent' : a.atsScore >= 60 ? '⚠️ Good' : '❌ Needs Work';
+      atsBadge.innerHTML = `<span class="badge ${aC}" style="font-size:0.8rem;padding:5px 12px">${aL}</span>`;
+
+      // Demand badge
+      const dMap = { High: 'badge-success', Medium: 'badge-warning', Low: 'badge-danger' };
+      const demBadge = document.getElementById('demand-badge');
+      demBadge.innerHTML = `<span class="badge ${dMap[a.marketDemand]||'badge-info'}" style="font-size:0.78rem">${a.marketDemand||'—'} Demand</span>`;
+
+      // Market info
+      document.getElementById('salary-val').textContent  = a.salaryRange || '—';
+      document.getElementById('ready-val').textContent   = a.timeToReady || '—';
+      document.getElementById('demand-val').textContent  = a.marketDemand || '—';
+
+      // Progress bars
+      const barsEl = document.getElementById('progress-bars');
+      const bars = [
+        { label: 'Overall Match', val: a.matchPercentage },
+        { label: 'ATS Compatibility', val: a.atsScore },
+        { label: 'Relevant Experience', val: Math.min(90, a.matchPercentage + 8) }
+      ];
+      barsEl.innerHTML = bars.map(b => `
+        <div class="progress-labeled">
+          <div class="prog-header">
+            <span class="prog-label">${b.label}</span>
+            <span class="prog-val">${b.val}%</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" style="width:0" data-w="${b.val}%"></div>
+          </div>
+        </div>`).join('');
+      setTimeout(() => { barsEl.querySelectorAll('.progress-fill').forEach(f => { f.style.width = f.dataset.w; }); }, 200);
+
+      // Skills
+      document.getElementById('have-skills').innerHTML = (a.currentSkills||[])
+        .map(s => `<span class="tag tag-success">✅ ${s}</span>`).join('') || '<span class="text-sm text-muted">No matches found</span>';
+      document.getElementById('missing-skills').innerHTML = (a.missingSkills||[])
+        .map(s => `<span class="tag">❌ ${s}</span>`).join('');
+      document.getElementById('rec-skills').innerHTML = (a.recommendedSkills||[])
+        .map((s,i) => `<span class="tag tag-orange"><b>#${i+1}</b> ${s}</span>`).join('');
+
+      // Action plan
+      const icons = ['🎯','📚','🏗️','🚀','💡','🔧','⚡','🌟'];
+      document.getElementById('action-plan').innerHTML = (a.recommendations||[])
+        .map((r,i) => `<div class="rec-item"><div class="rec-num">${i+1}</div><div class="rec-text">${r}</div></div>`).join('');
+
+      document.getElementById('results-data').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function animateNum(id, target, suffix = '') {
+      const el = document.getElementById(id);
+      let c = 0; const step = target / 50;
+      const interval = setInterval(() => {
+        c = Math.min(c + step, target);
+        el.textContent = Math.round(c) + suffix;
+        if (c >= target) clearInterval(interval);
+      }, 30);
+    }
+  </script>
+</body>
+</html>
